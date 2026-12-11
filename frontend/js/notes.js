@@ -1,209 +1,298 @@
-// Load notes when page opens
+const API_URL = "http://127.0.0.1:5000";
 
-window.onload = function () {
+let currentNotes = [];
+let currentNoteIndex = null;
+
+
+// ======================================
+// PAGE LOAD
+// ======================================
+
+document.addEventListener("DOMContentLoaded", function () {
     loadNotes();
-};
+
+    document.getElementById("noteModal").addEventListener("click", function (event) {
+        if (event.target === this) {
+            closeNote();
+        }
+    });
+});
 
 
-// Get notes from Flask
+// ======================================
+// LOAD NOTES
+// ======================================
 
 async function loadNotes() {
 
     try {
+        const response = await fetch(`${API_URL}/notes`);
 
-        const response = await fetch("http://127.0.0.1:5000/notes");
-
-        const notes = await response.json();
-
-        displayNotes(notes);
-
-    } catch (error) {
-
-        console.error(error);
-
-        alert("Cannot connect to Flask backend.");
-
-    }
-}
-
-
-// Add Note
-
-async function addNote() {
-
-    const title = document.getElementById("noteTitle").value;
-    const content = document.getElementById("noteContent").value;
-
-    if (title === "" || content === "") {
-
-        alert("Please enter both title and content.");
-
-        return;
-    }
-
-
-    try {
-
-        const response = await fetch(
-            "http://127.0.0.1:5000/add-note",
-            {
-                method: "POST",
-
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify({
-                    title: title,
-                    content: content
-                })
-            }
-        );
-
+        if (!response.ok) {
+            throw new Error("Failed to load notes.");
+        }
 
         const result = await response.json();
 
+        currentNotes = Array.isArray(result)
+            ? result
+            : result.notes || [];
 
-        if (result.success) {
-
-            alert("Note added successfully!");
-
-            document.getElementById("noteTitle").value = "";
-            document.getElementById("noteContent").value = "";
-
-            displayNotes(result.notes);
-
-        } else {
-
-            alert(result.message);
-
-        }
+        displayNotes();
 
     } catch (error) {
-
-        console.error(error);
-
+        console.error("Load Notes Error:", error);
         alert("Cannot connect to Flask backend.");
-
     }
 }
 
 
-// Display Notes
+// ======================================
+// ADD NOTE
+// ======================================
 
-function displayNotes(notes) {
+async function addNote() {
 
-    window.currentNotes = notes;
+    const title = document.getElementById("noteTitle").value.trim();
+    const content = document.getElementById("noteContent").value.trim();
+
+    if (!title || !content) {
+        alert("Please enter both title and content.");
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_URL}/add-note`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ title, content })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Unable to add note.");
+        }
+
+        currentNotes = result.notes;
+
+        document.getElementById("noteTitle").value = "";
+        document.getElementById("noteContent").value = "";
+        document.getElementById("searchInput").value = "";
+
+        displayNotes();
+
+        alert("Note added successfully!");
+
+    } catch (error) {
+        console.error("Add Note Error:", error);
+        alert(error.message);
+    }
+}
+
+
+// ======================================
+// DISPLAY NOTES
+// ======================================
+
+function displayNotes() {
 
     const notesList = document.getElementById("notesList");
-
     const noteCount = document.getElementById("noteCount");
+    const searchText = document.getElementById("searchInput").value.trim().toLowerCase();
 
     notesList.innerHTML = "";
 
-    // Update note count
     noteCount.textContent =
-        notes.length + (notes.length === 1 ? " Note" : " Notes");
+        `${currentNotes.length} ${currentNotes.length === 1 ? "Note" : "Notes"}`;
 
+    const filteredNotes = currentNotes
+        .map((note, index) => ({ note, index }))
+        .filter(item =>
+            item.note.title.toLowerCase().includes(searchText) ||
+            item.note.content.toLowerCase().includes(searchText)
+        );
 
-    // No notes
-    if (notes.length === 0) {
+    if (filteredNotes.length === 0) {
 
-        notesList.innerHTML = `
-            <div class="empty-notes">
-                <p>No notes yet. Add your first note!</p>
-            </div>
-        `;
+        const emptyMessage = document.createElement("div");
+        emptyMessage.className = "empty-notes";
 
+        emptyMessage.textContent = searchText
+            ? "No matching notes found."
+            : "No notes yet. Add your first note!";
+
+        notesList.appendChild(emptyMessage);
         return;
     }
 
+    filteredNotes.forEach(function (item) {
 
-    // Create note cards
-    notes.forEach(function (note, index) {
+        const note = item.note;
+        const index = item.index;
 
-        const noteCard = document.createElement("div");
+        const card = document.createElement("div");
+        card.className = "note-card";
 
-        noteCard.className = "note-card";
+        const heading = document.createElement("h3");
+        heading.textContent = note.title;
 
+        const preview = document.createElement("p");
+        preview.className = "note-preview";
+        preview.textContent = note.content.length > 120
+            ? note.content.substring(0, 120) + "..."
+            : note.content;
 
-        // Create short preview
-        let preview = note.content;
+        const buttons = document.createElement("div");
+        buttons.className = "note-buttons";
 
-        if (preview.length > 120) {
-            preview = preview.substring(0, 120) + "...";
-        }
+        const openButton = document.createElement("button");
+        openButton.className = "open-note-btn";
+        openButton.textContent = "Open";
+        openButton.onclick = () => openNote(index);
 
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-note-btn";
+        deleteButton.textContent = "Delete";
+        deleteButton.onclick = () => deleteNote(index);
 
-        noteCard.innerHTML = `
+        buttons.appendChild(openButton);
+        buttons.appendChild(deleteButton);
 
-            <h3>${note.title}</h3>
+        card.appendChild(heading);
+        card.appendChild(preview);
+        card.appendChild(buttons);
 
-            <p class="note-preview">${preview}</p>
-
-            <div class="note-buttons">
-
-                <button
-                    class="open-note-btn"
-                    onclick="openNote(${index})"
-                >
-                    Open
-                </button>
-
-                <button
-                    class="delete-note-btn"
-                    onclick="deleteNote(${index})"
-                >
-                    Delete
-                </button>
-
-            </div>
-
-        `;
-
-
-        notesList.appendChild(noteCard);
-
+        notesList.appendChild(card);
     });
 }
-// =================================
+
+
+// ======================================
+// SEARCH NOTES
+// ======================================
+
+function searchNotes() {
+    displayNotes();
+}
+
+
+// ======================================
 // OPEN NOTE
-// =================================
+// ======================================
 
 function openNote(index) {
 
-    const noteCards =
-        document.querySelectorAll(".note-card");
+    const note = currentNotes[index];
 
-    const noteCard = noteCards[index];
+    if (!note) return;
 
-    if (!noteCard) {
-        return;
-    }
+    currentNoteIndex = index;
 
-    const title =
-        noteCard.querySelector("h3").textContent;
+    document.getElementById("modalTitle").textContent = note.title;
+    document.getElementById("readTitle").textContent = note.title;
+    document.getElementById("modalContent").textContent = note.content;
 
-    const notes = window.currentNotes;
-
-    const content = notes[index].content;
-
-
-    document.getElementById("modalTitle").textContent = title;
-
-    document.getElementById("modalContent").textContent = content;
+    document.getElementById("noteReadView").style.display = "block";
+    document.getElementById("noteEditView").style.display = "none";
 
     document.getElementById("noteModal").style.display = "flex";
 }
 
-// Close Note
+
+// ======================================
+// CLOSE NOTE
+// ======================================
 
 function closeNote() {
 
     document.getElementById("noteModal").style.display = "none";
+    currentNoteIndex = null;
 }
 
-// Delete Note
+
+// ======================================
+// START EDIT
+// ======================================
+
+function startEditNote() {
+
+    if (currentNoteIndex === null) return;
+
+    const note = currentNotes[currentNoteIndex];
+
+    document.getElementById("editNoteTitle").value = note.title;
+    document.getElementById("editNoteContent").value = note.content;
+
+    document.getElementById("noteReadView").style.display = "none";
+    document.getElementById("noteEditView").style.display = "block";
+}
+
+
+// ======================================
+// CANCEL EDIT
+// ======================================
+
+function cancelEditNote() {
+
+    document.getElementById("noteReadView").style.display = "block";
+    document.getElementById("noteEditView").style.display = "none";
+}
+
+
+// ======================================
+// SAVE EDITED NOTE
+// ======================================
+
+async function saveEditedNote() {
+
+    if (currentNoteIndex === null) return;
+
+    const title = document.getElementById("editNoteTitle").value.trim();
+    const content = document.getElementById("editNoteContent").value.trim();
+
+    if (!title || !content) {
+        alert("Please enter both title and content.");
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `${API_URL}/edit-note/${currentNoteIndex}`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ title, content })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Unable to edit note.");
+        }
+
+        currentNotes = result.notes;
+
+        displayNotes();
+        openNote(currentNoteIndex);
+
+        alert("Note updated successfully!");
+
+    } catch (error) {
+        console.error("Edit Note Error:", error);
+        alert(error.message);
+    }
+}
+
+
+// ======================================
+// DELETE NOTE
+// ======================================
 
 async function deleteNote(index) {
 
@@ -211,70 +300,59 @@ async function deleteNote(index) {
         return;
     }
 
-
     try {
-
         const response = await fetch(
-            `http://127.0.0.1:5000/delete-note/${index}`,
-            {
-                method: "DELETE"
-            }
+            `${API_URL}/delete-note/${index}`,
+            { method: "DELETE" }
         );
-
 
         const result = await response.json();
 
-
-        if (result.success) {
-
-            displayNotes(result.notes);
-
-        } else {
-
-            alert(result.message);
-
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Unable to delete note.");
         }
+
+        currentNotes = result.notes;
+        displayNotes();
+
+        if (currentNoteIndex === index) {
+            closeNote();
+        }
+
+        alert("Note deleted successfully!");
 
     } catch (error) {
-
-        console.error(error);
-
-        alert("Cannot connect to Flask backend.");
-
+        console.error("Delete Note Error:", error);
+        alert(error.message);
     }
 }
-// =================================
-// SEARCH NOTES
-// =================================
 
-function searchNotes() {
 
-    const searchText =
-        document.getElementById("searchInput").value.toLowerCase();
+// ======================================
+// UNDO DELETE NOTE
+// ======================================
 
-    const noteCards =
-        document.querySelectorAll(".note-card");
+async function undoDeleteNote() {
 
-    noteCards.forEach(function (card) {
+    try {
+        const response = await fetch(
+            `${API_URL}/undo-delete-note`,
+            { method: "POST" }
+        );
 
-        const title =
-            card.querySelector("h3").textContent.toLowerCase();
+        const result = await response.json();
 
-        const content =
-            card.querySelector("p").textContent.toLowerCase();
-
-        if (
-            title.includes(searchText) ||
-            content.includes(searchText)
-        ) {
-
-            card.style.display = "";
-
-        } else {
-
-            card.style.display = "none";
-
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "No deleted note available.");
         }
 
-    });
+        currentNotes = result.notes;
+        displayNotes();
+
+        alert("Note restored successfully!");
+
+    } catch (error) {
+        console.error("Undo Error:", error);
+        alert(error.message);
+    }
 }
