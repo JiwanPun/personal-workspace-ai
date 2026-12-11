@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Chat - Personal Workspace AI</title>
+
+    <!-- Main Dashboard CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+
+    <!-- Chatbot CSS -->
+    <link rel="stylesheet" href="../css/chatbot.css">
+    
+
+</head>
+
+<body>
+
+    <!-- =================================
+         SIDEBAR
+    ================================== -->
+
+    <div class="sidebar">
+
+        <h2>Workspace AI</h2>
+
+        <ul>
+            <li>
+                <a href="dashboard.html">Dashboard</a>
+            </li>
+
+            <li>
+                <a href="tasks.html">Tasks</a>
+            </li>
+
+            <li>
+                <a href="notes.html">Notes</a>
+            </li>
+
+            <li>
+                <a href="chatbot.html" class="active">AI Chat</a>
+            </li>
+
+            <li>
+                <a href="schedule.html">Schedule</a>
+            </li>
+
+            <li>
+                <a href="settings.html">Settings</a>
+            </li>
+        </ul>
+
+    </div>
+
+
+    <!-- =================================
+         MAIN CHAT AREA
+    ================================== -->
+
+    <div class="chat-main">
+
+        <!-- Chat Header -->
+
+        <div class="chat-header">
+
+            <div>
+                <h1>AI Assistant</h1>
+
+                <p>
+                    Ask anything. I'm here to help you.
+                </p>
+            </div>
+
+            <button id="clearChat" class="clear-btn">
+                Clear Chat
+            </button>
+
+        </div>
+
+
+        <!-- =================================
+             CHAT CONTAINER
+        ================================== -->
+
+        <div class="chat-container">
+
+            <!-- Welcome Screen -->
+
+            <div class="chat-welcome" id="welcome">
+
+                <div class="bot-icon">
+                    AI
+                </div>
+
+                <h2>
+                    Hello! How can I help you?
+                </h2>
+
+                <p>
+                    Ask me questions about studies, coding,
+                    technology or anything else.
+                </p>
+
+                <!-- Suggested Questions -->
+
+                <div class="suggestions">
+
+                    <button class="suggestion">
+                        Explain Python in simple words
+                    </button>
+
+                    <button class="suggestion">
+                        What is Data Structure?
+                    </button>
+
+                    <button class="suggestion">
+                        Give me study tips
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- Chat Messages -->
+
+            <div class="chat-messages" id="chatMessages">
+
+            </div>
+
+
+            <!-- Typing Indicator -->
+
+            <div class="typing-indicator" id="typingIndicator"
+                 style="display: none;">
+
+                AI is thinking...
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================
+             CHAT INPUT
+        ================================== -->
+
+        <div class="chat-input-area">
+
+            <div class="chat-input-box">
+
+                <input
+                    type="text"
+                    id="userInput"
+                    placeholder="Ask me anything..."
+                    autocomplete="off"
+                >
+
+                <button id="sendBtn">
+                    Send
+                </button>
+
+            </div>
+
+            <p class="input-note">
+                Personal Workspace AI can make mistakes.
+                Check important information.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================
+         MARKDOWN LIBRARY
+    ================================== -->
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+
+    <!-- =================================
+         HTML SANITIZER
+    ================================== -->
+
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
+
+    <!-- =================================
+         CHATBOT JAVASCRIPT
+    ================================== -->
+
+    <script src="../js/chatbot.js"></script>
+
+
+</body>
+
+</html>
