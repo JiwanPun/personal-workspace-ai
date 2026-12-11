@@ -7,10 +7,7 @@
 
     <title>Notes | Personal Workspace AI</title>
 
-    <!-- Main CSS -->
     <link rel="stylesheet" href="../css/style.css">
-
-    <!-- Notes CSS -->
     <link rel="stylesheet" href="../css/notes.css">
 </head>
 
@@ -18,47 +15,27 @@
 
     <!-- Navigation -->
     <nav>
-
         <h2>Personal Workspace AI</h2>
 
         <ul>
-            <li>
-                <a href="index.html">Home</a>
-            </li>
-
-            <li>
-                <a href="dashboard.html">Dashboard</a>
-            </li>
-
-            <li>
-                <a href="tasks.html">Tasks</a>
-            </li>
-
-            <li>
-                <a href="notes.html" class="active">Notes</a>
-            </li>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="tasks.html">Tasks</a></li>
+            <li><a href="notes.html" class="active">Notes</a></li>
         </ul>
-
     </nav>
 
-
-    <!-- Main Notes Page -->
     <main class="notes-page">
 
         <!-- Page Header -->
         <div class="notes-header">
-
             <h1>My Notes</h1>
-
-            <p>
-                Create, save and manage your notes in one place.
-            </p>
-
+            <p>Create, search, edit and manage your notes in one place.</p>
         </div>
 
-
-        <!-- Add Note Box -->
-        <div class="note-form">
+        <!-- Add Note Form -->
+        <section class="note-form">
+            <h2>Create a New Note</h2>
 
             <input
                 type="text"
@@ -69,90 +46,143 @@
             <textarea
                 id="noteContent"
                 placeholder="Write your note here..."
+                rows="6"
             ></textarea>
 
             <button
+                type="button"
                 class="add-note-btn"
                 onclick="addNote()"
             >
                 + Add Note
             </button>
-
-        </div>
-
+        </section>
 
         <!-- Saved Notes -->
         <section class="saved-notes">
 
             <div class="section-title">
+                <h2>Saved Notes</h2>
 
-    <h2>Saved Notes</h2>
+                <span class="note-count" id="noteCount">
+                    0 Notes
+                </span>
+            </div>
 
-    <span class="note-count" id="noteCount">
-        0 Notes
-    </span>
+            <!-- Search and Undo -->
+            <div class="notes-toolbar">
 
-</div>
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search by title or content..."
+                    oninput="searchNotes()"
+                >
 
-<!-- Search Notes -->
-<div class="search-notes">
-
-    <input
-        type="text"
-        id="searchInput"
-        placeholder="Search your notes..."
-        oninput="searchNotes()"
-    >
-
-</div>
-
-
-            <!-- Notes will appear here -->
-            <div id="notesList">
-
-                <!-- JavaScript will add notes here -->
+                <button
+                    type="button"
+                    class="undo-note-btn"
+                    onclick="undoDeleteNote()"
+                >
+                    ↩ Undo Delete
+                </button>
 
             </div>
+
+            <!-- Notes appear here -->
+            <div id="notesList"></div>
 
         </section>
 
     </main>
-    
-    <!-- Note Modal -->
 
-<div id="noteModal" class="note-modal">
+    <!-- Read and Edit Note Modal -->
+    <div
+        id="noteModal"
+        class="note-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitle"
+    >
 
-    <div class="note-modal-content">
+        <div class="note-modal-content">
 
-        <div class="note-modal-header">
+            <div class="note-modal-header">
 
-            <h2 id="modalTitle">
-                Note
-            </h2>
+                <h2 id="modalTitle">Open Note</h2>
 
-            <button
-                class="close-modal-btn"
-                onclick="closeNote()"
-            >
-                ×
-            </button>
+                <button
+                    type="button"
+                    class="close-modal-btn"
+                    onclick="closeNote()"
+                    aria-label="Close note"
+                >
+                    ×
+                </button>
 
-        </div>
+            </div>
 
+            <div class="note-modal-body">
 
-        <div class="note-modal-body">
+                <!-- Reading View -->
+                <div id="noteReadView">
+                    <h3 id="readTitle"></h3>
+                    <p id="modalContent"></p>
 
-            <p id="modalContent"></p>
+                    <button
+                        type="button"
+                        onclick="startEditNote()"
+                    >
+                        ✏️ Edit Note
+                    </button>
+                </div>
+
+                <!-- Editing View -->
+                <div id="noteEditView" style="display: none;">
+
+                    <label for="editNoteTitle">Note Title</label>
+
+                    <input
+                        type="text"
+                        id="editNoteTitle"
+                        placeholder="Enter note title"
+                    >
+
+                    <label for="editNoteContent">Note Content</label>
+
+                    <textarea
+                        id="editNoteContent"
+                        rows="12"
+                        placeholder="Write your note..."
+                    ></textarea>
+
+                    <div class="edit-note-actions">
+
+                        <button
+                            type="button"
+                            onclick="saveEditedNote()"
+                        >
+                            Save Changes
+                        </button>
+
+                        <button
+                            type="button"
+                            onclick="cancelEditNote()"
+                        >
+                            Cancel
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
 
         </div>
 
     </div>
 
- </div>
-
-    <!-- JavaScript -->
     <script src="../js/notes.js"></script>
 
 </body>
-
 </html>
